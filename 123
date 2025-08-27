@@ -1,0 +1,51 @@
+from kivy.app import App
+from kivy.uix.widget import Widget
+from kivy.clock import Clock
+from kivy.graphics import Color, Rectangle, Line
+from random import randint
+
+class Target:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.size = 50  # حجم الجسم
+        self.head_size = 15  # حجم الرأس
+
+class GameWidget(Widget):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.targets = [Target(randint(100, 400), randint(100, 600)) for _ in range(5)]
+        Clock.schedule_interval(self.update, 0.5)
+
+    def update(self, dt):
+        # تحريك الأهداف عشوائيًا
+        for t in self.targets:
+            t.x = randint(50, self.width - 50)
+            t.y = randint(50, self.height - 50)
+        self.draw()
+
+    def draw(self):
+        self.canvas.clear()
+        with self.canvas:
+            # رسم المنظار في منتصف الشاشة
+            cx, cy = self.width/2, self.height/2
+            Color(1,1,1)
+            Rectangle(pos=(cx-5, cy-5), size=(10,10))
+
+            for t in self.targets:
+                # الجسم باللون الأزرق
+                Color(0,0,1)
+                Rectangle(pos=(t.x - t.size/2, t.y - t.size/2), size=(t.size, t.size))
+                # الرأس باللون الأخضر
+                Color(0,1,0)
+                Rectangle(pos=(t.x - t.head_size/2, t.y + t.size/2 - t.head_size/2), size=(t.head_size, t.head_size))
+                # خط من المنظار للرأس
+                Color(0,1,0)
+                Line(points=[cx, cy, t.x, t.y + t.size/2 - t.head_size/2], width=1)
+
+class HeadshotSimulatorApp(App):
+    def build(self):
+        return GameWidget()
+
+if __name__ == '__main__':
+    HeadshotSimulatorApp().run()
